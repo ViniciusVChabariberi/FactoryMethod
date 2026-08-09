@@ -1,7 +1,7 @@
 # Atividade de Padrões de Projeto: Factory Method e Abstract Factory
 
 **Dupla de Alunos:**
-- 
+- Victor Hugo Navarro Taveira
 - Vinicius Valero Chabariberi
 
 ---
@@ -21,33 +21,39 @@ O código-fonte está devidamente **organizado, comentado** e separado nos pacot
 
 ```mermaid
 classDiagram
-    class Veiculo {
-        <<interface>>
-        +exibirDetalhes() void
+    direction TB
+
+    namespace Cliente {
+        class Main {
+            +main(args: String[]) void
+        }
     }
 
-    class Carro {
-        +exibirDetalhes() void
+    namespace Fabrica {
+        class VeiculoFactory {
+            +criarVeiculo(tipo: String) Veiculo
+        }
     }
 
-    class Moto {
-        +exibirDetalhes() void
+    namespace Produtos {
+        class Veiculo {
+            <<interface>>
+            +exibirDetalhes() void
+        }
+        class Carro {
+            +exibirDetalhes() void
+        }
+        class Moto {
+            +exibirDetalhes() void
+        }
     }
 
-    class VeiculoFactory {
-        +criarVeiculo(tipo: String) Veiculo
-    }
-
-    class Main {
-        +main(args: String[]) void
-    }
-
-    Veiculo <|.. Carro
-    Veiculo <|.. Moto
-    VeiculoFactory ..> Carro : cria
-    VeiculoFactory ..> Moto : cria
     Main ..> VeiculoFactory : usa
     Main ..> Veiculo : usa
+    VeiculoFactory ..> Carro : cria
+    VeiculoFactory ..> Moto : cria
+    Veiculo <|.. Carro
+    Veiculo <|.. Moto
 ```
 
 ---
@@ -58,80 +64,84 @@ O diagrama abaixo ilustra a relação entre a `MontadoraFactory`, suas implement
 
 ```mermaid
 classDiagram
-    %% Abstract Factory
-    class MontadoraFactory {
-        <<interface>>
-        +criarSedan() Sedan
-        +criarHatch() Hatch
-        +criarSUV() SUV
+    direction TB
+
+    %% ── Interfaces ───────────────────────────────────────────────────────
+    namespace Interfaces {
+        class MontadoraFactory {
+            <<interface>>
+            +criarSedan() Sedan
+            +criarHatch() Hatch
+            +criarSUV() SUV
+        }
+        class Sedan {
+            <<interface>>
+            +exibirPortaMalas() void
+        }
+        class Hatch {
+            <<interface>>
+            +exibirConsumo() void
+        }
+        class SUV {
+            <<interface>>
+            +exibirDetalhesSUV() void
+        }
     }
 
-    %% Concrete Factories
-    class FiatFactory {
-        +criarSedan() Sedan
-        +criarHatch() Hatch
-        +criarSUV() SUV
-    }
-    class VolksFactory {
-        +criarSedan() Sedan
-        +criarHatch() Hatch
-        +criarSUV() SUV
+    %% ── Família Fiat (fábrica + produtos) ────────────────────────────────
+    namespace FamiliaFiat {
+        class FiatFactory {
+            +criarSedan() Sedan
+            +criarHatch() Hatch
+            +criarSUV() SUV
+        }
+        class FiatCronos {
+            +exibirPortaMalas() void
+        }
+        class FiatArgo {
+            +exibirConsumo() void
+        }
+        class FiatPulse {
+            +exibirDetalhesSUV() void
+        }
     }
 
+    %% ── Família Volkswagen (fábrica + produtos) ───────────────────────────
+    namespace FamiliaVolks {
+        class VolksFactory {
+            +criarSedan() Sedan
+            +criarHatch() Hatch
+            +criarSUV() SUV
+        }
+        class VolksVirtus {
+            +exibirPortaMalas() void
+        }
+        class VolksPolo {
+            +exibirConsumo() void
+        }
+        class VolksTCross {
+            +exibirDetalhesSUV() void
+        }
+    }
+
+    %% Herança das fábricas
     MontadoraFactory <|.. FiatFactory
     MontadoraFactory <|.. VolksFactory
 
-    %% Abstract Products
-    class Sedan {
-        <<interface>>
-        +exibirPortaMalas() void
-    }
-    class Hatch {
-        <<interface>>
-        +exibirConsumo() void
-    }
-    class SUV {
-        <<interface>>
-        +exibirDetalhesSUV() void
-    }
-
-    %% Concrete Products — Família Fiat
-    class FiatCronos {
-        +exibirPortaMalas() void
-    }
-    class FiatArgo {
-        +exibirConsumo() void
-    }
-    class FiatPulse {
-        +exibirDetalhesSUV() void
-    }
-
-    %% Concrete Products — Família Volkswagen
-    class VolksVirtus {
-        +exibirPortaMalas() void
-    }
-    class VolksPolo {
-        +exibirConsumo() void
-    }
-    class VolksTCross {
-        +exibirDetalhesSUV() void
-    }
-
-    %% Implementações
+    %% Herança dos produtos
     Sedan <|.. FiatCronos
     Sedan <|.. VolksVirtus
     Hatch <|.. FiatArgo
     Hatch <|.. VolksPolo
-    SUV <|.. FiatPulse
-    SUV <|.. VolksTCross
+    SUV   <|.. FiatPulse
+    SUV   <|.. VolksTCross
 
-    %% Dependências de Criação
-    FiatFactory ..> FiatCronos : cria
-    FiatFactory ..> FiatArgo : cria
-    FiatFactory ..> FiatPulse : cria
-
+    %% Criação (factory → seus produtos, dentro da mesma família)
+    FiatFactory  ..> FiatCronos  : cria
+    FiatFactory  ..> FiatArgo    : cria
+    FiatFactory  ..> FiatPulse   : cria
     VolksFactory ..> VolksVirtus : cria
-    VolksFactory ..> VolksPolo : cria
+    VolksFactory ..> VolksPolo   : cria
     VolksFactory ..> VolksTCross : cria
 ```
 
